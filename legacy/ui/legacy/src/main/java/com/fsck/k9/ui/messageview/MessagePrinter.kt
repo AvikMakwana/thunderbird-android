@@ -3,12 +3,12 @@ package com.fsck.k9.ui.messageview
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
+import androidx.annotation.VisibleForTesting
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mailstore.MessageViewInfo
 import com.fsck.k9.view.MessageWebView
-import java.text.SimpleDateFormat
-import java.util.Locale
+import java.util.Date
 
 class MessagePrinter(
     private val context: Context,
@@ -78,9 +78,7 @@ class MessagePrinter(
             ?.joinToString(", ") { it.toDisplayString() }
             ?: ""
 
-        val date = message.sentDate?.let {
-            SimpleDateFormat("M/d/yyyy, h:mm a", Locale.getDefault()).format(it)
-        } ?: ""
+        val date = message.sentDate?.let(::formatSentDate) ?: ""
 
         return """
             <div style="font-size:15px; margin-bottom:16px;">
@@ -91,6 +89,14 @@ class MessagePrinter(
             </div>
             <hr style="border:none; border-top:1px solid #ccc; margin:12px 0;">
         """.trimIndent()
+    }
+
+    @VisibleForTesting
+    internal fun formatSentDate(date: Date): String {
+        val dateFormat = android.text.format.DateFormat.getDateFormat(context)
+        val timeFormat = android.text.format.DateFormat.getTimeFormat(context)
+
+        return "${dateFormat.format(date)}, ${timeFormat.format(date)}"
     }
 
     private fun Address.toDisplayString(): String {
